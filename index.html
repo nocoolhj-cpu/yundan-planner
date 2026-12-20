@@ -553,6 +553,12 @@ button{font-family:inherit}
 .mini-btn.danger{color:var(--bad-text); border-color:var(--bad-line)}
 .mini-btn.danger.arm{background:var(--bad-fill); color:#fff; border-color:transparent}
 .p-note{font-size:12.5px; color:var(--ink-soft); margin:0; line-height:1.5}
+.share-url{
+  display:block; background:var(--row-bg); border:1px solid var(--card-border); border-radius:13px;
+  padding:11px 12px; font-size:13.5px; font-weight:700; color:var(--ink);
+  word-break:break-all; line-height:1.4; -webkit-user-select:all; user-select:all;
+}
+.share-copy{width:100%}
 
 /* ---------- 엄마·아빠: 오늘 미션 확인 · 체크 ---------- */
 .p-check-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
@@ -738,12 +744,12 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
       <div class="score">
         <div>
           <div class="score-label">내 포인트</div>
-          <div class="score-num"><span id="pointsNum">50</span><span class="unit">P</span></div>
+          <div class="score-num"><span id="pointsNum">0</span><span class="unit">P</span></div>
         </div>
         <div class="today-earn" id="todayEarn" hidden>오늘 +0P</div>
       </div>
-      <div class="gauge" id="gauge" role="progressbar" aria-label="다음 레벨까지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="gauge-fill" id="gaugeFill"></div></div>
-      <div class="gauge-label" id="gaugeLabel">다음 레벨 Lv.2 에이스까지 50P</div>
+      <div class="gauge" id="gauge" role="progressbar" aria-label="다음 레벨까지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="gauge-fill" id="gaugeFill"></div></div>
+      <div class="gauge-label" id="gaugeLabel">다음 레벨 Lv.2 에이스까지 100P</div>
     </header>
 
     <div class="sync-bar" data-sync-bar hidden>
@@ -765,7 +771,7 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
     <section id="tab-shop" hidden aria-label="포인트 상점">
       <div class="section-head">
         <h2 class="h2">포인트 상점</h2>
-        <span class="bal-chip" id="shopBalance">내 포인트 50P</span>
+        <span class="bal-chip" id="shopBalance">내 포인트 0P</span>
       </div>
       <div id="shopList"></div>
     </section>
@@ -773,7 +779,7 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
     <section id="tab-record" hidden aria-label="포인트 기록">
       <div class="section-head">
         <h2 class="h2">포인트 기록</h2>
-        <span class="bal-chip" id="recordTotal">누적 50P</span>
+        <span class="bal-chip" id="recordTotal">누적 0P</span>
       </div>
       <ul id="recordList"></ul>
     </section>
@@ -794,10 +800,17 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
       <button type="button" class="sync-btn" data-action="refresh" data-sync-btn><span class="ic" aria-hidden="true">⟳</span><span>새로고침</span></button>
     </div>
 
+    <section class="p-card" id="shareCard" aria-label="가족 공유 링크">
+      <h3 class="p-h">가족 공유 링크</h3>
+      <p class="p-note">엄마·아빠 폰과 단이 폰 모두 이 주소를 열어 <b>홈 화면에 추가</b>하면 돼요. 카톡에 붙여넣어 보내 주세요.</p>
+      <span class="share-url" id="shareUrl">https://nocoolhj-cpu.github.io/yundan-planner/</span>
+      <button type="button" class="btn-primary share-copy" data-action="copy-link">📋 가족 공유 링크 복사</button>
+    </section>
+
     <section class="p-card" id="pCheckCard" aria-label="오늘 미션 확인·체크">
       <div class="p-check-head">
         <h3 class="p-h">오늘 미션 확인 · 체크</h3>
-        <span class="bal-chip" id="pCheckPoints">현재 50P</span>
+        <span class="bal-chip" id="pCheckPoints">현재 0P</span>
       </div>
       <span class="ck-summary" id="pCheckSummary">확인 대기 0 · 확인 완료 0 / 0</span>
       <ul id="pCheckList" class="p-list ck-list"></ul>
@@ -1017,9 +1030,7 @@ const SEED = {
     { id:'t7', date:'2026-12-21', title:'스스로 가방 정리',   category:'생활', points:10, done:'', done_at:'', note:'스스로 챙겨서 싸기' },
     { id:'t8', date:'2026-12-21', title:'양치·씻기 먼저 하기', category:'생활', points:10, done:'', done_at:'', note:'말하기 전에 먼저!' }
   ],
-  ledger: [
-    { id:'l0', timestamp:'2026-12-20T21:15:00+09:00', type:'bonus', title:'환영 보너스', delta:50, balance:50 }
-  ],
+  ledger: [],
   rewards: [
     { id:'r1', title:'게임 30분',        cost:50,  icon:'🎮', description:'좋아하는 게임 30분!',        active:true },
     { id:'r2', title:'만화·유튜브 30분',  cost:50,  icon:'📺', description:'만화 보거나 유튜브 30분',     active:true },
@@ -1911,6 +1922,32 @@ function deleteReward(id){
   showToast('보상을 지웠어요', 'mute');
 }
 
+/* 가족 공유 링크 복사 */
+const SHARE_URL = 'https://nocoolhj-cpu.github.io/yundan-planner/';
+function fallbackCopyText(text){
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
+}
+function copyShareLink(){
+  const done = (ok) => {
+    if (ok) showToast('공유 링크를 복사했어요! 카톡에 붙여넣어 주세요', 'good');
+    else showToast('복사가 안 됐어요. 위 주소를 길게 눌러 복사해 주세요', 'warn');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHARE_URL).then(() => done(true)).catch(() => done(fallbackCopyText(SHARE_URL)));
+  } else {
+    done(fallbackCopyText(SHARE_URL));
+  }
+}
+
 /* 엄마·아빠 비밀번호 변경 */
 el.pinForm.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -2004,6 +2041,7 @@ document.addEventListener('click', (e) => {
     case 'delete-reward': deleteReward(id); break;
     case 'adj': adjustPoints(Number(node.getAttribute('data-sign')) || 1); break;
     case 'refresh': refreshFromSheet(true); break;
+    case 'copy-link': copyShareLink(); break;
     case 'pick-emoji': el.rewardIcon.value = node.getAttribute('data-emoji') || '🎁'; break;
   }
 });

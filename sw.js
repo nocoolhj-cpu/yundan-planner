@@ -27,10 +27,10 @@ self.addEventListener('push', (event) => {
     icon: icon,
     badge: icon,
     lang: 'ko',
-    renotify: true,
     data: { url: url }
   };
-  if (data.tag) options.tag = data.tag;
+  // renotify 는 tag 가 있을 때만 허용된다 (태그 없이 쓰면 알림이 뜨지 않는다)
+  if (data.tag) { options.tag = data.tag; options.renotify = true; }
   event.waitUntil(self.registration.showNotification(title, options));
 });
 

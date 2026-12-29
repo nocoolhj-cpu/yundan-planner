@@ -1353,8 +1353,11 @@ function snapshotDailyRows(){
 /* 오늘의 매일 반복 미션 상태를 daily_log_<오늘> 에 계속 맞춰 둔다 (바뀐 게 있을 때만 저장) */
 function syncTodayDailyLog(){
   const today = todayStr();
+  const rows = dailyTaskRows();
+  const prevRaw = state.settings[dailyLogKey(today)];
+  if (!rows.length && (prevRaw == null || prevRaw === '')) return;   // 매일 반복 미션이 없는 저장소엔 빈 기록을 만들지 않는다
   const snap = JSON.stringify(snapshotDailyRows());
-  if (String(state.settings[dailyLogKey(today)] || '') === snap) return;
+  if (String(prevRaw || '') === snap) return;
   state.settings[dailyLogKey(today)] = snap;
   lsSet(LS.set + dailyLogKey(today), snap);
   apiCall('setSetting', { key: dailyLogKey(today), value: snap });

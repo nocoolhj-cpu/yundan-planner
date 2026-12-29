@@ -611,6 +611,33 @@ button{font-family:inherit}
   .ck-toggle{border-color:#41527A}
 }
 
+/* ---------- 날짜 전환 (어제 · 오늘) ---------- */
+.date-switch{
+  display:flex; gap:5px; margin:2px 2px 12px; padding:5px;
+  background:var(--card); border:1.5px solid var(--card-border); border-radius:999px;
+  box-shadow:var(--shadow);
+}
+.date-btn{
+  flex:1; min-height:46px; border:none; border-radius:999px; background:transparent;
+  color:var(--ink-soft); font-family:'Jua', sans-serif; font-size:16.5px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  white-space:nowrap; padding:0 10px;
+  transition: background .15s ease, color .15s ease, transform .08s ease;
+}
+.date-btn .d-num{font-family:'Barlow Condensed', 'Jua', sans-serif; font-weight:800; font-size:18px; letter-spacing:.4px}
+.date-btn:active{transform:scale(.97)}
+.date-btn.active{background:var(--tab-active-bg); color:#fff; box-shadow:0 2px 0 rgba(12,26,54,.25)}
+@media (prefers-color-scheme: dark){
+  .date-btn.active{color:#fff}
+}
+.past-banner{
+  margin:0 2px 10px; background:var(--tint); border:1.5px dashed var(--card-border); border-radius:14px;
+  padding:10px 12px; font-size:13.5px; font-weight:800; color:var(--ink-soft); line-height:1.45;
+}
+.past-banner b{color:var(--ink)}
+.mission.past{cursor:default}
+.mission.past:active{transform:none; box-shadow:0 4px 0 var(--card-edge)}
+
 /* ---------- 모달 공통 ---------- */
 .overlay{
   position:fixed; inset:0; z-index:80;
@@ -764,13 +791,19 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
       <button type="button" class="sync-btn" data-action="refresh" data-sync-btn><span class="ic" aria-hidden="true">⟳</span><span>새로고침</span></button>
     </div>
 
-    <section class="timetable card" id="timetable" aria-label="오늘의 수업 시간표"></section>
+    <div class="date-switch" role="tablist" aria-label="날짜 선택">
+      <button type="button" class="date-btn" role="tab" data-action="pick-date" data-date="yesterday" aria-selected="false">어제 <span class="d-num" data-date-label="yesterday">12/28</span></button>
+      <button type="button" class="date-btn active" role="tab" data-action="pick-date" data-date="today" aria-selected="true">오늘 <span class="d-num" data-date-label="today">12/29</span></button>
+    </div>
 
-    <section id="tab-home" aria-label="오늘의 미션">
+    <section class="timetable card" id="timetable" aria-label="수업 시간표"></section>
+
+    <section id="tab-home" aria-label="미션">
       <div class="section-head">
-        <h2 class="h2">오늘의 미션</h2>
+        <h2 class="h2" id="missionHeading">오늘의 미션</h2>
         <span class="progress-pill" id="missionProgress">0 / 0 완료</span>
       </div>
+      <div class="past-banner" id="pastBanner" hidden></div>
       <div id="missionList"><div class="empty" id="bootLoading">구글 시트에서 오늘 미션을 불러오는 중…</div></div>
       <div class="cleared" id="clearedBanner" hidden>🏆 오늘의 미션 올 클리어! 대단해, 윤단!</div>
     </section>
@@ -807,6 +840,11 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
       <button type="button" class="sync-btn" data-action="refresh" data-sync-btn><span class="ic" aria-hidden="true">⟳</span><span>새로고침</span></button>
     </div>
 
+    <div class="date-switch" role="tablist" aria-label="날짜 선택">
+      <button type="button" class="date-btn" role="tab" data-action="pick-date" data-date="yesterday" aria-selected="false">어제 <span class="d-num" data-date-label="yesterday">12/28</span></button>
+      <button type="button" class="date-btn active" role="tab" data-action="pick-date" data-date="today" aria-selected="true">오늘 <span class="d-num" data-date-label="today">12/29</span></button>
+    </div>
+
     <section class="p-card" id="shareCard" aria-label="가족 공유 링크">
       <h3 class="p-h">가족 공유 링크</h3>
       <p class="p-note">엄마·아빠 폰과 단이 폰 모두 이 주소를 열어 <b>홈 화면에 추가</b>하면 돼요. 카톡에 붙여넣어 보내 주세요.</p>
@@ -821,12 +859,13 @@ body.mode-parent .toast{bottom: calc(env(safe-area-inset-bottom) + 22px)}
       <p class="p-note" id="pushHint">엄마·아빠 폰 각각 한 번씩 눌러 주세요. 단이가 <b>완료</b>를 누르면 이 앱으로 바로 알림이 와요.</p>
     </section>
 
-    <section class="p-card" id="pCheckCard" aria-label="오늘 미션 확인·체크">
+    <section class="p-card" id="pCheckCard" aria-label="미션 확인·체크">
       <div class="p-check-head">
-        <h3 class="p-h">오늘 미션 확인 · 체크</h3>
+        <h3 class="p-h" id="pCheckTitle">오늘 미션 확인 · 체크</h3>
         <span class="bal-chip" id="pCheckPoints">현재 0P</span>
       </div>
       <span class="ck-summary" id="pCheckSummary">확인 대기 0 · 확인 완료 0 / 0</span>
+      <div class="past-banner" id="pPastBanner" hidden></div>
       <ul id="pCheckList" class="p-list ck-list"></ul>
       <p class="p-note">단이가 완료를 누르면 맨 위에 올라와요. <b>확인됨</b>을 다시 누르면 체크가 풀리고 포인트도 되돌아가요.</p>
     </section>
@@ -1088,7 +1127,7 @@ function lsKeys(prefix){
 }
 
 const state = { tasks:[], ledger:[], rewards:[], settings:{} };
-const ui = { mode:'kid', tab:'home' };
+const ui = { mode:'kid', tab:'home', date:'today' };
 
 function seedIfNeeded(){
   if (lsGet(LS.seeded)) return;
@@ -1220,7 +1259,8 @@ async function refreshFromSheet(manual){
     const data = await apiCall('getAll');
     if (applySheetData(data)){
       normalize();
-      resetStaleDaily();
+      await archiveStaleDaily();
+      syncTodayDailyLog();
       renderAll();
       el.pointsNum.textContent = String(balance());
       setSyncUI('ok');
@@ -1264,22 +1304,144 @@ function taskStatus(t){ return normalizeDone(t.done); }
 function isApproved(t){ return taskStatus(t) === 'approved'; }
 function isWaiting(t){ return taskStatus(t) === 'waiting'; }
 function isDone(t){ return isApproved(t); }
-function todayMissions(){
-  const today = todayStr();
-  return state.tasks.filter(t => t.date === today || String(t.date).toLowerCase() === 'daily');
+/* ---------- 날짜 (오늘 · 어제) ---------- */
+function activeDateStr(){ return ui.date === 'yesterday' ? addDays(todayStr(), -1) : todayStr(); }
+function isPastView(){ return activeDateStr() !== todayStr(); }
+function dateShortNum(dateStr){
+  const d = new Date(String(dateStr) + 'T12:00:00');
+  if (isNaN(d.getTime())) return String(dateStr || '');
+  return (d.getMonth()+1) + '/' + d.getDate();
 }
-/* 매일 반복 미션은 전날 상태(확인 대기·확인 완료)를 오늘 아침에 초기화한다 */
-function resetStaleDaily(){
+function dateKoLabel(dateStr){
+  const d = new Date(String(dateStr) + 'T12:00:00');
+  if (isNaN(d.getTime())) return String(dateStr || '');
+  const key = DAY_KEYS[d.getDay()];
+  return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + DAY_NAMES[key].charAt(0) + '요일';
+}
+
+/* ---------- 매일 반복 미션의 날짜별 기록 ----------
+   매일 반복(daily) 미션은 시트의 같은 행 하나를 쓰기 때문에, 날이 바뀌면 어제의
+   확인 대기·확인 완료 상태가 초기화된다. 그래서 초기화하기 전에 그날의 상태를
+   settings 의 daily_log_YYYY-MM-DD (JSON) 으로 보관해 두어, 어제 날짜 화면에서
+   보고 확인·체크할 수 있게 한다. ---------- */
+function dailyTaskRows(){ return state.tasks.filter(t => String(t.date).toLowerCase() === 'daily'); }
+function dailyLogKey(dateStr){ return 'daily_log_' + dateStr; }
+function parseDailyLog(dateStr){
+  const raw = state.settings[dailyLogKey(dateStr)];
+  if (raw == null || raw === '') return null;
+  try {
+    const arr = JSON.parse(String(raw));
+    if (!Array.isArray(arr)) return null;
+    return arr.filter(e => e && e.id != null).map(e => ({
+      id:String(e.id), title:String(e.title == null ? '' : e.title), category:String(e.category || '기타'),
+      points:Number(e.points) || 0, done:normalizeDone(e.done), done_at:String(e.done_at || '')
+    }));
+  } catch(e){ return null; }
+}
+async function saveDailyLog(dateStr, list){
+  const value = JSON.stringify(list);
+  state.settings[dailyLogKey(dateStr)] = value;
+  lsSet(LS.set + dailyLogKey(dateStr), value);
+  await apiCall('setSetting', { key: dailyLogKey(dateStr), value });
+}
+function snapshotDailyRows(){
+  return dailyTaskRows().map(t => ({
+    id:String(t.id), title:String(t.title), category:String(t.category || '기타'),
+    points:Number(t.points) || 0, done:taskStatus(t), done_at:t.done_at ? String(t.done_at) : ''
+  }));
+}
+/* 오늘의 매일 반복 미션 상태를 daily_log_<오늘> 에 계속 맞춰 둔다 (바뀐 게 있을 때만 저장) */
+function syncTodayDailyLog(){
   const today = todayStr();
-  state.tasks.forEach(t => {
-    if (String(t.date).toLowerCase() !== 'daily') return;
+  const snap = JSON.stringify(snapshotDailyRows());
+  if (String(state.settings[dailyLogKey(today)] || '') === snap) return;
+  state.settings[dailyLogKey(today)] = snap;
+  lsSet(LS.set + dailyLogKey(today), snap);
+  apiCall('setSetting', { key: dailyLogKey(today), value: snap });
+}
+/* 새 날이 되면 어제(또는 그 이전)의 매일 반복 미션 상태를 날짜별 기록으로 보관한 뒤 오늘 미션을 초기화한다 */
+let archivingDaily = false;
+async function archiveStaleDaily(){
+  if (archivingDaily) return;
+  const today = todayStr();
+  const staleByDate = {};
+  dailyTaskRows().forEach(t => {
     if (taskStatus(t) === '') return;
-    const d = t.done_at ? new Date(t.done_at) : null;
-    if (d && !isNaN(d.getTime()) && todayStr(d) === today) return;
-    t.done = ''; t.done_at = '';
-    lsSet(LS.task + t.id, t);
-    apiCall('upsertTask', { task: t });
+    let d = '';
+    if (t.done_at){ const dt = new Date(t.done_at); if (!isNaN(dt.getTime())) d = todayStr(dt); }
+    if (!d) d = addDays(today, -1);
+    if (d >= today) return;   // 오늘 한 것은 그대로 둔다
+    (staleByDate[d] = staleByDate[d] || []).push(t);
   });
+  const dates = Object.keys(staleByDate);
+  if (!dates.length) return;
+  archivingDaily = true;
+  try {
+    for (let i=0; i<dates.length; i++){
+      const d = dates[i];
+      const stale = {};
+      staleByDate[d].forEach(t => { stale[String(t.id)] = t; });
+      const prevLog = parseDailyLog(d) || [];
+      const prevMap = {};
+      prevLog.forEach(e => { prevMap[String(e.id)] = e; });
+      const merged = [];
+      dailyTaskRows().forEach(t => {
+        const id = String(t.id);
+        const prev = prevMap[id];
+        const row = stale[id];
+        if (row){
+          const cur = taskStatus(row);
+          const keepApproved = prev && normalizeDone(prev.done) === 'approved' && cur === 'waiting';
+          merged.push({ id, title:String(t.title), category:String(t.category || '기타'), points:Number(t.points) || 0,
+            done: keepApproved ? 'approved' : cur,
+            done_at: keepApproved ? String(prev.done_at || '') : String(row.done_at || '') });
+        } else if (prev){
+          merged.push(prev);
+        } else {
+          merged.push({ id, title:String(t.title), category:String(t.category || '기타'), points:Number(t.points) || 0, done:'', done_at:'' });
+        }
+      });
+      prevLog.forEach(e => { if (!merged.some(x => x.id === String(e.id))) merged.push(e); });
+      await saveDailyLog(d, merged);
+    }
+    for (let i=0; i<dates.length; i++){
+      const rows = staleByDate[dates[i]];
+      for (let k=0; k<rows.length; k++){
+        const t = rows[k];
+        t.done = ''; t.done_at = '';
+        lsSet(LS.task + t.id, t);
+        await apiCall('upsertTask', { task: t });
+      }
+    }
+  } finally { archivingDaily = false; }
+}
+
+/* 날짜 하나의 미션 목록을 화면용으로 만든다 (오늘: 시트의 실제 행, 어제: 지난 날짜 행 + daily_log) */
+function missionsFor(dateStr){
+  const isToday = dateStr === todayStr();
+  const out = [];
+  state.tasks.forEach(t => {
+    const d = String(t.date).toLowerCase();
+    if (d === 'daily') return;
+    if (t.date !== dateStr) return;
+    out.push({ grp:0, src:'task', id:String(t.id), dateStr:t.date, title:t.title, category:t.category || '기타',
+      points:Number(t.points) || 0, done:taskStatus(t), done_at:t.done_at || '', note:t.note || '' });
+  });
+  if (isToday){
+    dailyTaskRows().forEach(t => out.push({ grp:1, src:'task', id:String(t.id), dateStr:'daily', title:t.title, category:t.category || '기타',
+      points:Number(t.points) || 0, done:taskStatus(t), done_at:t.done_at || '', note:t.note || '' }));
+  } else {
+    const log = parseDailyLog(dateStr);
+    if (log && log.length){
+      log.forEach(e => out.push({ grp:1, src:'log', id:String(e.id), dateStr:'daily', title:e.title, category:e.category || '기타',
+        points:Number(e.points) || 0, done:normalizeDone(e.done), done_at:e.done_at || '', note:'' }));
+    } else {
+      dailyTaskRows().forEach(t => out.push({ grp:1, src:'log', id:String(t.id), dateStr:'daily', title:t.title, category:t.category || '기타',
+        points:Number(t.points) || 0, done:'', done_at:'', note:'' }));
+    }
+  }
+  out.sort((a, b) => (a.grp - b.grp) || String(a.id).localeCompare(String(b.id), 'ko', { numeric:true }));
+  return out;
 }
 function isActive(r){ const v = r.active; return !(v === false || v === 0 || String(v).toUpperCase() === 'FALSE' || String(v) === '0'); }
 function setting(key, fallback){ const v = state.settings[key]; return (v == null || v === '') ? fallback : String(v); }
@@ -1345,11 +1507,11 @@ const el = {
   studentName: $('#studentName'), levelPill: $('#levelPill'), pointsNum: $('#pointsNum'),
   todayEarn: $('#todayEarn'), gauge: $('#gauge'), gaugeFill: $('#gaugeFill'), gaugeLabel: $('#gaugeLabel'),
   timetable: $('#timetable'),
-  missionProgress: $('#missionProgress'), missionList: $('#missionList'), clearedBanner: $('#clearedBanner'),
+  missionHeading: $('#missionHeading'), missionProgress: $('#missionProgress'), missionList: $('#missionList'), pastBanner: $('#pastBanner'), clearedBanner: $('#clearedBanner'),
   shopBalance: $('#shopBalance'), shopList: $('#shopList'),
   recordTotal: $('#recordTotal'), recordList: $('#recordList'),
   pTaskList: $('#pTaskList'), pRewardList: $('#pRewardList'),
-  pCheckPoints: $('#pCheckPoints'), pCheckSummary: $('#pCheckSummary'), pCheckList: $('#pCheckList'),
+  pCheckPoints: $('#pCheckPoints'), pCheckSummary: $('#pCheckSummary'), pCheckTitle: $('#pCheckTitle'), pPastBanner: $('#pPastBanner'), pCheckList: $('#pCheckList'),
   taskForm: $('#taskForm'), taskEditId: $('#taskEditId'), taskTitle: $('#taskTitle'), taskCategory: $('#taskCategory'),
   taskPoints: $('#taskPoints'), taskDate: $('#taskDate'), taskSubmit: $('#taskSubmit'), taskCancel: $('#taskCancel'),
   adjForm: $('#adjForm'), adjNote: $('#adjNote'), adjAmount: $('#adjAmount'),
@@ -1443,35 +1605,39 @@ function renderHero(){
   el.todayEarn.textContent = '오늘 +' + earnedToday + 'P';
 }
 
-function renderTimetable(){
+function renderTimetable(dateStr){
   const today = todayStr();
-  const now = new Date();
-  const key = DAY_KEYS[now.getDay()];
-  const holi = holidayFor(today);
+  const date = dateStr || today;
+  const past = date !== today;
+  const dayDate = new Date(date + 'T12:00:00');
+  const key = DAY_KEYS[dayDate.getDay()];
+  const holi = holidayFor(date);
   const classes = holi ? [] : parseTimetable(key);
 
-  let html = '<div class="tt-head"><h2 class="tt-title">오늘의 수업</h2><span class="tt-day">' +
-             esc(DAY_NAMES[key]) + ' · ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일</span></div>';
+  let html = '<div class="tt-head"><h2 class="tt-title">' + (past ? '어제의 수업' : '오늘의 수업') + '</h2><span class="tt-day">' +
+             esc(DAY_NAMES[key]) + ' · ' + (dayDate.getMonth()+1) + '월 ' + dayDate.getDate() + '일</span></div>';
 
   if (holi){
-    html += '<div class="tt-rest"><span class="tt-rest-emoji" aria-hidden="true">🎒</span><span><b>오늘은 ' + esc(holi) + '!</b> 수업이 없어요</span></div>';
+    html += '<div class="tt-rest"><span class="tt-rest-emoji" aria-hidden="true">🎒</span><span><b>' + (past ? '어제는 ' : '오늘은 ') + esc(holi) + '!</b> 수업이 없어요</span></div>';
   } else if (classes.length){
     html += '<div class="tt-chips">' + classes.map(c =>
       '<div class="chip" data-cls="' + esc(c.name) + '"><span class="chip-name">' + esc(c.name) + '</span>' +
       (c.start ? '<span class="chip-time">' + esc(c.start) + ' ~ ' + esc(c.end) + '</span>' : '') + '</div>'
     ).join('') + '</div>';
   } else {
-    html += '<div class="tt-rest"><span class="tt-rest-emoji" aria-hidden="true">⚾</span><span><b>오늘은 학원 쉬는 날!</b> 신나게 놀자</span></div>';
-    for (let d=1; d<=7; d++){
-      const nd = addDays(today, d);
-      if (holidayFor(nd)) continue;
-      const k = DAY_KEYS[new Date(nd + 'T12:00:00').getDay()];
-      const cl = parseTimetable(k);
-      if (cl.length){
-        const label = d === 1 ? '내일' : (DAY_NAMES[k].charAt(0) + '요일');
-        html += '<div class="tt-next"><b>' + label + '은</b> ' +
-                cl.map(c => esc(c.name) + (c.start ? ' ' + esc(c.start) + '~' + esc(c.end) : '')).join(' · ') + '</div>';
-        break;
+    html += '<div class="tt-rest"><span class="tt-rest-emoji" aria-hidden="true">⚾</span><span><b>' + (past ? '어제는 학원 쉬는 날!' : '오늘은 학원 쉬는 날!') + '</b> 신나게 놀자</span></div>';
+    if (!past){
+      for (let d=1; d<=7; d++){
+        const nd = addDays(today, d);
+        if (holidayFor(nd)) continue;
+        const k = DAY_KEYS[new Date(nd + 'T12:00:00').getDay()];
+        const cl = parseTimetable(k);
+        if (cl.length){
+          const label = d === 1 ? '내일' : (DAY_NAMES[k].charAt(0) + '요일');
+          html += '<div class="tt-next"><b>' + label + '은</b> ' +
+                  cl.map(c => esc(c.name) + (c.start ? ' ' + esc(c.start) + '~' + esc(c.end) : '')).join(' · ') + '</div>';
+          break;
+        }
       }
     }
   }
@@ -1479,42 +1645,82 @@ function renderTimetable(){
 }
 
 function renderMissions(){
-  const list = todayMissions();
-  const approvedCount = list.filter(isApproved).length;
-  const waitingCount = list.filter(isWaiting).length;
+  const viewDate = activeDateStr();
+  const past = isPastView();
+  const list = missionsFor(viewDate);
+  const approvedCount = list.filter(m => m.done === 'approved').length;
+  const waitingCount = list.filter(m => m.done === 'waiting').length;
+  el.missionHeading.textContent = past ? '어제의 미션' : '오늘의 미션';
   el.missionProgress.textContent = approvedCount + ' / ' + list.length + ' 완료' + (waitingCount ? ' · ' + waitingCount + ' 확인 중' : '');
-  el.clearedBanner.textContent = '🏆 오늘의 미션 올 클리어! 대단해, ' + setting('student_name', '윤단') + '!';
+  el.clearedBanner.textContent = '🏆 ' + (past ? '어제' : '오늘') + '의 미션 올 클리어! 대단해, ' + setting('student_name', '윤단') + '!';
+
+  if (past){
+    el.pastBanner.hidden = false;
+    el.pastBanner.innerHTML = '📅 <b>어제 ' + esc(dateKoLabel(viewDate)) + '</b> 기록을 보고 있어요. 어제 미션은 <b>보기만</b> 돼요!';
+  } else {
+    el.pastBanner.hidden = true;
+    el.pastBanner.innerHTML = '';
+  }
 
   if (!list.length){
-    el.missionList.innerHTML = '<div class="empty">오늘은 아직 미션이 없어!<br>엄마·아빠한테 새 미션을 부탁해 봐 ⚾</div>';
+    el.missionList.innerHTML = '<div class="empty">' + (past
+      ? '어제는 미션이 없었어.<br>오늘 미션을 확인해 봐 ⚾'
+      : '오늘은 아직 미션이 없어!<br>엄마·아빠한테 새 미션을 부탁해 봐 ⚾') + '</div>';
     el.clearedBanner.hidden = true;
     return;
   }
-  el.missionList.innerHTML = list.map(t => {
-    const st = taskStatus(t);
+  el.missionList.innerHTML = list.map(m => {
+    const st = m.done;
     const approved = st === 'approved';
     const waiting = st === 'waiting';
-    const pts = Number(t.points) || 0;
+    const pts = m.points;
     const stateLabel = approved ? '확인 완료! 엄마·아빠가 체크했어요'
-                     : waiting ? '확인 대기 중. 다시 누르면 완료 요청 취소'
-                     : '미완료. 누르면 완료 요청';
+                     : waiting ? (past ? '어제 확인 대기 중이었어요' : '확인 대기 중. 다시 누르면 완료 요청 취소')
+                     : (past ? '어제 미완료' : '미완료. 누르면 완료 요청');
     const checkInner = waiting
       ? '⏳'
       : '<svg viewBox="0 0 24 24"><path d="M5 12.6l4.3 4.3L19 7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    return '<button type="button" class="mission' + (approved ? ' approved' : waiting ? ' waiting' : '') + '" data-action="request-task" data-id="' + esc(t.id) + '" data-status="' + st + '"' +
-      ' aria-pressed="' + (approved || waiting) + '" aria-label="' + esc(t.title) + ', ' + esc(t.category || '기타') + ', ' + pts + '포인트, ' + esc(stateLabel) + '">' +
-      '<span class="m-main">' +
-        '<span class="m-top"><span class="cat" data-cat="' + esc(t.category || '기타') + '">' + esc(t.category || '기타') + '</span>' +
+    const cls = 'mission' + (approved ? ' approved' : waiting ? ' waiting' : '') + (past ? ' past' : '');
+    const inner = '<span class="m-main">' +
+        '<span class="m-top"><span class="cat" data-cat="' + esc(m.category || '기타') + '">' + esc(m.category || '기타') + '</span>' +
         '<span class="m-points">+' + pts + 'P</span></span>' +
-        '<span class="m-title">' + esc(t.title) + '</span>' +
-        (t.note ? '<span class="m-note">' + esc(t.note) + '</span>' : '') +
-        (waiting ? '<span class="m-wait">⏳ 확인 대기 · 엄마·아빠 확인 중</span>' : '') +
+        '<span class="m-title">' + esc(m.title) + '</span>' +
+        (m.note ? '<span class="m-note">' + esc(m.note) + '</span>' : '') +
+        (waiting ? '<span class="m-wait">⏳ ' + (past ? '어제 확인 대기' : '확인 대기') + ' · 엄마·아빠 확인 중</span>' : '') +
       '</span>' +
       '<span class="m-check" aria-hidden="true">' + checkInner + '</span>' +
-      '<span class="stamp" aria-hidden="true">완료!</span>' +
-    '</button>';
+      '<span class="stamp" aria-hidden="true">완료!</span>';
+    if (past){
+      return '<div class="' + cls + '" role="group" data-id="' + esc(m.id) + '" data-status="' + st + '" aria-label="' + esc(m.title) + ', ' + esc(m.category || '기타') + ', ' + pts + '포인트, ' + esc(stateLabel) + '">' + inner + '</div>';
+    }
+    return '<button type="button" class="' + cls + '" data-action="request-task" data-id="' + esc(m.id) + '" data-status="' + st + '"' +
+      ' aria-pressed="' + (approved || waiting) + '" aria-label="' + esc(m.title) + ', ' + esc(m.category || '기타') + ', ' + pts + '포인트, ' + esc(stateLabel) + '">' + inner + '</button>';
   }).join('');
   el.clearedBanner.hidden = !(list.length > 0 && approvedCount === list.length);
+}
+
+/* 날짜 전환 버튼(어제 · 오늘)의 날짜 라벨과 선택 표시를 맞춘다 */
+function paintDateSwitch(){
+  const today = todayStr(), yest = addDays(today, -1);
+  const labels = { today: dateShortNum(today), yesterday: dateShortNum(yest) };
+  const labelNodes = document.querySelectorAll('[data-date-label]');
+  for (let i=0; i<labelNodes.length; i++){
+    const k = labelNodes[i].getAttribute('data-date-label');
+    labelNodes[i].textContent = labels[k] || '';
+  }
+  const btns = document.querySelectorAll('.date-btn');
+  for (let i=0; i<btns.length; i++){
+    const on = btns[i].getAttribute('data-date') === (isPastView() ? 'yesterday' : 'today');
+    btns[i].classList.toggle('active', on);
+    btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+}
+function pickDate(d){
+  const next = d === 'yesterday' ? 'yesterday' : 'today';
+  if (ui.date === next) return;
+  ui.date = next;
+  renderAll();
+  window.scrollTo({ top:0, behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 
 function renderShop(){
@@ -1605,43 +1811,55 @@ function renderParentRewards(){
   }).join('');
 }
 
-/* 엄마·아빠: 오늘 미션 확인·체크 목록 (확인 대기 → 미완료 → 확인 완료 순) */
+/* 엄마·아빠: 오늘(또는 어제) 미션 확인·체크 목록 (확인 대기 → 미완료 → 확인 완료 순) */
 function renderParentCheck(){
-  const list = todayMissions();
+  const viewDate = activeDateStr();
+  const past = isPastView();
+  const list = missionsFor(viewDate);
   const order = { waiting:0, todo:1, approved:2 };
   const rows = list.slice().sort((a, b) =>
-    order[taskStatus(a)] - order[taskStatus(b)] ||
+    order[a.done] - order[b.done] ||
     String(a.id).localeCompare(String(b.id), 'ko', { numeric:true }));
-  const waitingCount = list.filter(isWaiting).length;
-  const approvedCount = list.filter(isApproved).length;
+  const waitingCount = list.filter(m => m.done === 'waiting').length;
+  const approvedCount = list.filter(m => m.done === 'approved').length;
+  el.pCheckTitle.textContent = past ? '어제 미션 확인 · 체크' : '오늘 미션 확인 · 체크';
   el.pCheckPoints.textContent = '현재 ' + balance() + 'P';
   el.pCheckSummary.textContent = list.length
-    ? ('⏳ 확인 대기 ' + waitingCount + ' · 확인 완료 ' + approvedCount + ' / ' + list.length)
-    : '오늘 확인할 미션이 없어요';
+    ? ((past ? '📅 어제 ' + dateShortNum(viewDate) + ' · ' : '') + '⏳ 확인 대기 ' + waitingCount + ' · 확인 완료 ' + approvedCount + ' / ' + list.length)
+    : (past ? '어제 확인할 미션이 없어요' : '오늘 확인할 미션이 없어요');
+  if (past){
+    el.pPastBanner.hidden = false;
+    el.pPastBanner.innerHTML = '📅 <b>어제 ' + esc(dateKoLabel(viewDate)) + '</b> 미션이에요. 단이가 누른 확인 대기나 어제 한 미션을 여기서 체크하면 <b>포인트가 지금 바로 적립</b>돼요.';
+  } else {
+    el.pPastBanner.hidden = true;
+    el.pPastBanner.innerHTML = '';
+  }
   if (!rows.length){
-    el.pCheckList.innerHTML = '<li class="empty">오늘 날짜나 매일 반복 미션이 없어요.<br>아래에서 새 할 일을 추가해 보세요.</li>';
+    el.pCheckList.innerHTML = '<li class="empty">' + (past
+      ? '어제 날짜의 미션이 없어요.<br>오늘 미션을 확인해 보세요.'
+      : '오늘 날짜나 매일 반복 미션이 없어요.<br>아래에서 새 할 일을 추가해 보세요.') + '</li>';
     return;
   }
   const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.3 4.3L19 7.2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const circleSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
-  el.pCheckList.innerHTML = rows.map(t => {
-    const st = taskStatus(t);
+  el.pCheckList.innerHTML = rows.map(m => {
+    const st = m.done;
     const approved = st === 'approved';
     const waiting = st === 'waiting';
-    const pts = Number(t.points) || 0;
+    const pts = m.points;
     const badge = waiting ? '<span class="ck-badge wait">⏳ 단이가 완료 눌렀어요!</span>'
                 : approved ? '<span class="ck-badge ok">확인 완료</span>'
-                : '<span class="ck-badge todo">아직 안 한 미션</span>';
+                : '<span class="ck-badge todo">' + (past ? '어제 기록 없음' : '아직 안 한 미션') + '</span>';
     const label = approved
-      ? (t.title + ' 확인됨. 다시 누르면 체크를 풀고 포인트를 되돌려요')
-      : (t.title + ' 확인 체크. 누르면 확인 완료하고 ' + pts + '포인트를 적립해요');
-    return '<li class="ck-row ' + st + '" data-id="' + esc(t.id) + '" data-status="' + st + '">' +
+      ? (m.title + ' 확인됨. 다시 누르면 체크를 풀고 포인트를 되돌려요')
+      : (m.title + ' 확인 체크. 누르면 확인 완료하고 ' + pts + '포인트를 적립해요');
+    return '<li class="ck-row ' + st + '" data-id="' + esc(m.id) + '" data-status="' + st + '">' +
       '<div class="ck-main">' +
-        '<span class="ck-title">' + esc(t.title) + '</span>' +
+        '<span class="ck-title">' + esc(m.title) + '</span>' +
         badge +
-        '<span class="ck-meta">' + esc(t.category || '기타') + ' · +' + pts + 'P · ' + esc(dateShortLabel(t.date)) + '</span>' +
+        '<span class="ck-meta">' + esc(m.category || '기타') + ' · +' + pts + 'P · ' + esc(dateShortLabel(m.dateStr)) + '</span>' +
       '</div>' +
-      '<button type="button" class="ck-toggle' + (approved ? ' on' : '') + '" data-action="approve-task" data-id="' + esc(t.id) + '" aria-pressed="' + approved + '" aria-label="' + esc(label) + '">' +
+      '<button type="button" class="ck-toggle' + (approved ? ' on' : '') + '" data-action="approve-task" data-id="' + esc(m.id) + '" data-src="' + esc(m.src) + '" data-date="' + esc(viewDate) + '" aria-pressed="' + approved + '" aria-label="' + esc(label) + '">' +
         (approved ? checkSvg + '<span>확인됨</span>' : circleSvg + '<span>확인 체크</span>') +
       '</button>' +
     '</li>';
@@ -1662,7 +1880,8 @@ function renderAll(opts){
   opts = opts || {};
   renderHero();
   if (!opts.skipPoints) el.pointsNum.textContent = String(balance());
-  renderTimetable();
+  paintDateSwitch();
+  renderTimetable(activeDateStr());
   renderMissions();
   renderShop();
   renderRecord();
@@ -1721,6 +1940,7 @@ function requestTask(id){
     renderAll({ skipPoints: true });
     showToast('완료 요청! 엄마·아빠 확인을 기다려요 ⏳', 'good');
   }
+  if (String(t.date).toLowerCase() === 'daily') syncTodayDailyLog();
   const again = el.missionList.querySelector('[data-id="' + cssEsc(id) + '"]');
   if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
 }
@@ -1749,6 +1969,54 @@ function approveTask(id){
     renderAll({ skipPoints: true });
     animatePoints(prevPoints, balance());
     showToast('확인 완료! +' + pts + 'P ⚾', 'good');
+    const newLi = levelInfo(cumulative());
+    if (newLi.cur.lv > prevLv){
+      setTimeout(() => showToast('🎉 레벨 업! Lv.' + newLi.cur.lv + ' ' + newLi.cur.name, 'level'), 1000);
+    }
+  }
+  if (String(t.date).toLowerCase() === 'daily') syncTodayDailyLog();
+  const again = el.pCheckList.querySelector('.ck-row[data-id="' + cssEsc(id) + '"] .ck-toggle');
+  if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
+}
+
+/* ---------- 엄마·아빠: 어제의 매일 반복 미션(daily_log_<날짜>) 확인 체크 / 해제 ----------
+   지난 날짜의 daily_log 항목을 approved 로 바꾸고 포인트를 지금 적립(또는 되돌림)한다.
+   기록이 아직 없는 지난 날짜는 오늘 daily 템플릿으로 목록을 만들어 두고 체크한다. */
+function approveLogTask(dateStr, id){
+  if (!dateStr || dateStr === todayStr()) return;
+  const existing = parseDailyLog(dateStr);
+  let list;
+  if (existing && existing.length) list = existing;
+  else list = dailyTaskRows().map(t => ({
+    id:String(t.id), title:String(t.title), category:String(t.category || '기타'),
+    points:Number(t.points) || 0, done:'', done_at:''
+  }));
+  let e = list.find(x => String(x.id) === String(id));
+  if (!e){
+    const row = dailyTaskRows().find(t => String(t.id) === String(id));
+    if (!row) return;
+    e = { id:String(id), title:String(row.title), category:String(row.category || '기타'),
+      points:Number(row.points) || 0, done:'', done_at:'' };
+    list.push(e);
+  }
+  const prevPoints = balance();
+  const prevLv = levelInfo(cumulative()).cur.lv;
+  const pts = Number(e.points) || 0;
+  const dayTag = ' (' + dateShortNum(dateStr) + ')';
+  if (normalizeDone(e.done) === 'approved'){
+    e.done = ''; e.done_at = '';
+    addLedger('cancel', e.title + dayTag + ' 확인 취소', -pts);
+    saveDailyLog(dateStr, list);
+    renderAll({ skipPoints: true });
+    animatePoints(prevPoints, balance());
+    showToast('확인 취소 · 포인트 ' + pts + 'P 되돌림', 'mute');
+  } else {
+    e.done = 'approved'; e.done_at = new Date().toISOString();
+    addLedger('earn', e.title + dayTag, pts);
+    saveDailyLog(dateStr, list);
+    renderAll({ skipPoints: true });
+    animatePoints(prevPoints, balance());
+    showToast('어제 미션 확인 완료! +' + pts + 'P ⚾', 'good');
     const newLi = levelInfo(cumulative());
     if (newLi.cur.lv > prevLv){
       setTimeout(() => showToast('🎉 레벨 업! Lv.' + newLi.cur.lv + ' ' + newLi.cur.name, 'level'), 1000);
@@ -2030,6 +2298,7 @@ el.taskForm.addEventListener('submit', (e) => {
     showToast('새 할 일을 추가했어요', 'good');
     resetTaskForm();
   }
+  syncTodayDailyLog();
   renderAll();
 });
 
@@ -2048,6 +2317,7 @@ function deleteTask(id){
   lsDel(LS.task + id);
   apiCall('deleteTask', { id });
   if (el.taskEditId.value === id) resetTaskForm();
+  syncTodayDailyLog();
   renderAll();
   showToast('할 일을 지웠어요', 'mute');
 }
@@ -2212,7 +2482,13 @@ document.addEventListener('click', (e) => {
   const id = node.getAttribute('data-id');
   switch (action){
     case 'request-task': requestTask(id); break;
-    case 'approve-task': approveTask(id); break;
+    case 'approve-task': {
+      const src = node.getAttribute('data-src');
+      if (src === 'log') approveLogTask(node.getAttribute('data-date') || activeDateStr(), id);
+      else approveTask(id);
+      break;
+    }
+    case 'pick-date': pickDate(node.getAttribute('data-date')); break;
     case 'redeem': redeem(id); break;
     case 'open-pin': openPin(); break;
     case 'close-pin': closePin(); break;
@@ -2239,7 +2515,8 @@ async function boot(){
   } catch(e){}
   try { await bootData(); } catch(err){ console.warn('[planner] 데이터 불러오기 실패', err); loadLocal(); }
   normalize();
-  resetStaleDaily();
+  await archiveStaleDaily();
+  syncTodayDailyLog();
   renderAll();
   if (ui.mode === 'parent') refreshPushState();
   el.pointsNum.textContent = String(balance());
@@ -2247,7 +2524,7 @@ async function boot(){
 }
 
 /* 테스트·확인용 손잡이 (페이지 밖으로 아무것도 내보내지 않는다) */
-window.__planner = { get state(){ return state; }, balance, cumulative, levelInfo, refresh: () => refreshFromSheet(true) };
+window.__planner = { get state(){ return state; }, get ui(){ return ui; }, pickDate, balance, cumulative, levelInfo, refresh: () => refreshFromSheet(true) };
 
 /* 다른 폰(단이 폰 ↔ 엄마·아빠 폰)에서 바뀐 내용을 자동으로 받아온다 */
 if (API_URL){
